@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA-512 Round Function Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .explanation, .visualization {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #fdbb2d;
+        }
+        
+        h3 {
+            font-size: 1.4rem;
+            margin: 20px 0 10px;
+            color: #b21f1f;
+        }
+        
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            border-left: 4px solid #fdbb2d;
+        }
+        
+        .register-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .register {
+            background: rgba(26, 42, 108, 0.7);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .register.active {
+            border-color: #fdbb2d;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(253, 187, 45, 0.5);
+        }
+        
+        .register-label {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #fdbb2d;
+        }
+        
+        .register-value {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+        
+        .function {
+            background: rgba(178, 31, 31, 0.7);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #1a2a6c;
+        }
+        
+        .function-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #fdbb2d;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: #fdbb2d;
+            color: #1a2a6c;
+            transform: translateY(-3px);
+        }
+        
+        .step-indicator {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            color: #fdbb2d;
+        }
+        
+        .arrow {
+            text-align: center;
+            font-size: 2rem;
+            margin: 10px 0;
+            color: #fdbb2d;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .register-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SHA-512 Round Function</h1>
+            <p class="subtitle">Visualizing the core of the SHA-512 hashing algorithm</p>
+        </header>
+        
+        <div class="content">
+            <div class="explanation">
+                <h2>How SHA-512 Round Works</h2>
+                <p>The SHA-512 algorithm processes data in blocks of 1024 bits, using 80 rounds of computation for each block.</p>
+                
+                <h3>Round Function Inputs</h3>
+                <p>Each round takes eight 64-bit state variables (A-H) and updates them using:</p>
+                <ul>
+                    <li><strong>Wₜ</strong>: Message schedule word (from current data block)</li>
+                    <li><strong>Kₜ</strong>: Round constant (pre-defined value)</li>
+                </ul>
+                
+                <h3>Key Operations</h3>
+                <div class="function">
+                    <div class="function-title">Ch(E, F, G) - Choose Function</div>
+                    <p>Uses E to select between F and G: (E & F) XOR (~E & G)</p>
+                </div>
+                
+                <div class="function">
+                    <div class="function-title">Maj(A, B, C) - Majority Function</div>
+                    <p>Outputs the majority bit of A, B, and C at each position</p>
+                </div>
+                
+                <div class="function">
+                    <div class="function-title">Σ₀ and Σ₁ - Bit Rotation Functions</div>
+                    <p>Mix bits thoroughly using rotations and XOR operations</p>
+                </div>
+                
+                <h3>Round Process</h3>
+                <p>Each round calculates two temporary values (T1, T2) and then updates all eight state variables in a cascading manner.</p>
+                
+                <div class="code-block">
+// Single SHA-512 Round<br>
+void sha512_round(uint64_t state[8], uint64_t Wt, uint64_t Kt) {<br>
+&nbsp;&nbsp;uint64_t A = state[0], B = state[1], C = state[2], D = state[3];<br>
+&nbsp;&nbsp;uint64_t E = state[4], F = state[5], G = state[6], H = state[7];<br>
+<br>
+&nbsp;&nbsp;uint64_t T1 = H + Σ₁(E) + Ch(E,F,G) + Kt + Wt;<br>
+&nbsp;&nbsp;uint64_t T2 = Σ₀(A) + Maj(A,B,C);<br>
+<br>
+&nbsp;&nbsp;state[0] = T1 + T2;  // New A<br>
+&nbsp;&nbsp;state[1] = A;        // New B<br>
+&nbsp;&nbsp;state[2] = B;        // New C<br>
+&nbsp;&nbsp;state[3] = C;        // New D<br>
+&nbsp;&nbsp;state[4] = D + T1;   // New E<br>
+&nbsp;&nbsp;state[5] = E;        // New F<br>
+&nbsp;&nbsp;state[6] = F;        // New G<br>
+&nbsp;&nbsp;state[7] = G;        // New H<br>
+}
+                </div>
+            </div>
+            
+            <div class="visualization">
+                <h2>Round Function Visualization</h2>
+                <p>Watch how the state variables transform through one round of SHA-512:</p>
+                
+                <div class="step-indicator">Step 1: Initial State</div>
+                
+                <h3>Input State (Before Round)</h3>
+                <div class="register-container" id="input-state">
+                    <div class="register" id="A">
+                        <div class="register-label">A</div>
+                        <div class="register-value">0x6a09e667f3bcc908</div>
+                    </div>
+                    <div class="register" id="B">
+                        <div class="register-label">B</div>
+                        <div class="register-value">0xbb67ae8584caa73b</div>
+                    </div>
+                    <div class="register" id="C">
+                        <div class="register-label">C</div>
+                        <div class="register-value">0x3c6ef372fe94f82b</div>
+                    </div>
+                    <div class="register" id="D">
+                        <div class="register-label">D</div>
+                        <div class="register-value">0xa54ff53a5f1d36f1</div>
+                    </div>
+                    <div class="register" id="E">
+                        <div class="register-label">E</div>
+                        <div class="register-value">0x510e527fade682d1</div>
+                    </div>
+                    <div class="register" id="F">
+                        <div class="register-label">F</div>
+                        <div class="register-value">0x9b05688c2b3e6c1f</div>
+                    </div>
+                    <div class="register" id="G">
+                        <div class="register-label">G</div>
+                        <div class="register-value">0x1f83d9abfb41bd6b</div>
+                    </div>
+                    <div class="register" id="H">
+                        <div class="register-label">H</div>
+                        <div class="register-value">0x5be0cd19137e2179</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <h3>Output State (After Round)</h3>
+                <div class="register-container" id="output-state">
+                    <div class="register" id="newA">
+                        <div class="register-label">A</div>
+                        <div class="register-value">0x6a09e667f3bcc908</div>
+                    </div>
+                    <div class="register" id="newB">
+                        <div class="register-label">B</div>
+                        <div class="register-value">0xbb67ae8584caa73b</div>
+                    </div>
+                    <div class="register" id="newC">
+                        <div class="register-label">C</div>
+                        <div class="register-value">0x3c6ef372fe94f82b</div>
+                    </div>
+                    <div class="register" id="newD">
+                        <div class="register-label">D</div>
+                        <div class="register-value">0xa54ff53a5f1d36f1</div>
+                    </div>
+                    <div class="register" id="newE">
+                        <div class="register-label">E</div>
+                        <div class="register-value">0x510e527fade682d1</div>
+                    </div>
+                    <div class="register" id="newF">
+                        <div class="register-label">F</div>
+                        <div class="register-value">0x9b05688c2b3e6c1f</div>
+                    </div>
+                    <div class="register" id="newG">
+                        <div class="register-label">G</div>
+                        <div class="register-value">0x1f83d9abfb41bd6b</div>
+                    </div>
+                    <div class="register" id="newH">
+                        <div class="register-label">H</div>
+                        <div class="register-value">0x5be0cd19137e2179</div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="prev-btn">Previous Step</button>
+                    <button id="next-btn">Next Step</button>
+                    <button id="reset-btn">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const stepIndicator = document.querySelector('.step-indicator');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            
+            const inputRegisters = [
+                document.getElementById('A'),
+                document.getElementById('B'),
+                document.getElementById('C'),
+                document.getElementById('D'),
+                document.getElementById('E'),
+                document.getElementById('F'),
+                document.getElementById('G'),
+                document.getElementById('H')
+            ];
+            
+            const outputRegisters = [
+                document.getElementById('newA'),
+                document.getElementById('newB'),
+                document.getElementById('newC'),
+                document.getElementById('newD'),
+                document.getElementById('newE'),
+                document.getElementById('newF'),
+                document.getElementById('newG'),
+                document.getElementById('newH')
+            ];
+            
+            const initialValues = [
+                '0x6a09e667f3bcc908',
+                '0xbb67ae8584caa73b',
+                '0x3c6ef372fe94f82b',
+                '0xa54ff53a5f1d36f1',
+                '0x510e527fade682d1',
+                '0x9b05688c2b3e6c1f',
+                '0x1f83d9abfb41bd6b',
+                '0x5be0cd19137e2179'
+            ];
+            
+            const step1Values = [
+                '0x6a09e667f3bcc908',
+                '0xbb67ae8584caa73b',
+                '0x3c6ef372fe94f82b',
+                '0xa54ff53a5f1d36f1',
+                '0x510e527fade682d1',
+                '0x9b05688c2b3e6c1f',
+                '0x1f83d9abfb41bd6b',
+                '0x5be0cd19137e2179'
+            ];
+            
+            const step2Values = [
+                '0x6a09e667f3bcc908',
+                '0xbb67ae8584caa73b',
+                '0x3c6ef372fe94f82b',
+                '0xa54ff53a5f1d36f1',
+                '0x510e527fade682d1',
+                '0x9b05688c2b3e6c1f',
+                '0x1f83d9abfb41bd6b',
+                '0x5be0cd19137e2179'
+            ];
+            
+            const step3Values = [
+                '0xd6a6ce09f3bcc908',
+                '0x6a09e667f3bcc908',
+                '0xbb67ae8584caa73b',
+                '0x3c6ef372fe94f82b',
+                '0x8a4ff53a5f1d36f1',
+                '0x510e527fade682d1',
+                '0x9b05688c2b3e6c1f',
+                '0x1f83d9abfb41bd6b'
+            ];
+            
+            let currentStep = 1;
+            const totalSteps = 3;
+            
+            function updateVisualization() {
+                // Update step indicator
+                stepIndicator.textContent = `Step ${currentStep}: ${getStepDescription(currentStep)}`;
+                
+                // Reset all active states
+                inputRegisters.forEach(reg => reg.classList.remove('active'));
+                outputRegisters.forEach(reg => reg.classList.remove('active'));
+                
+                // Update values based on current step
+                let inputValues, outputValues;
+                
+                switch(currentStep) {
+                    case 1:
+                        inputValues = step1Values;
+                        outputValues = step1Values;
+                        break;
+                    case 2:
+                        inputValues = step2Values;
+                        outputValues = step2Values;
+                        // Highlight registers being used in calculations
+                        document.getElementById('A').classList.add('active');
+                        document.getElementById('B').classList.add('active');
+                        document.getElementById('C').classList.add('active');
+                        document.getElementById('E').classList.add('active');
+                        document.getElementById('F').classList.add('active');
+                        document.getElementById('G').classList.add('active');
+                        document.getElementById('H').classList.add('active');
+                        break;
+                    case 3:
+                        inputValues = step2Values;
+                        outputValues = step3Values;
+                        // Highlight all output registers to show the transformation
+                        outputRegisters.forEach(reg => reg.classList.add('active'));
+                        break;
+                }
+                
+                // Update register values
+                for (let i = 0; i < 8; i++) {
+                    inputRegisters[i].querySelector('.register-value').textContent = inputValues[i];
+                    outputRegisters[i].querySelector('.register-value').textContent = outputValues[i];
+                }
+                
+                // Update button states
+                prevBtn.disabled = currentStep === 1;
+                nextBtn.disabled = currentStep === totalSteps;
+            }
+            
+            function getStepDescription(step) {
+                switch(step) {
+                    case 1: return 'Initial State';
+                    case 2: return 'Calculate T1 and T2';
+                    case 3: return 'Update Registers';
+                    default: return '';
+                }
+            }
+            
+            prevBtn.addEventListener('click', function() {
+                if (currentStep > 1) {
+                    currentStep--;
+                    updateVisualization();
+                }
+            });
+            
+            nextBtn.addEventListener('click', function() {
+                if (currentStep < totalSteps) {
+                    currentStep++;
+                    updateVisualization();
+                }
+            });
+            
+            resetBtn.addEventListener('click', function() {
+                currentStep = 1;
+                updateVisualization();
+            });
+            
+            // Initialize visualization
+            updateVisualization();
+        });
+    </script>
+</body>
+</html>
